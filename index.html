@@ -335,7 +335,12 @@ details.all{border:1px solid var(--ln);margin-top:12px}details.all summary{curso
 <section class="purge band" id="purgeS" hidden>
  <div class="wrap">
   <div class="hdr"><div><span class="lbl">FASE FINAL // SANITIZAR</span><h2 class="h2">Copia limpia</h2></div></div>
-  <div class="g">
+  <div class="pc" id="cleanMsg" hidden style="border:1px solid var(--acc3);background:var(--s1);padding:clamp(18px,3vw,28px)">
+   <div class="lbl">ESTADO // NULO / LIMPIO</div>
+   <p style="font:500 clamp(15px,1.8vw,19px)/1.4 var(--b);color:var(--acc);margin:10px 0 8px">&gt; IMAGEN YA LIMPIA · 0 METADATOS / RASTROS DETECTADOS</p>
+   <p class="note" style="font-family:var(--m);margin:0">La imagen analizada no contiene EXIF, GPS, XMP, IPTC, comentarios ni bytes ocultos. No requiere sanitización, por lo que no hay copia limpia para generar.</p>
+  </div>
+  <div class="g" id="purgeG">
    <div class="pc">
     <fieldset class="seg"><legend class="lbl">FORMATO DE SALIDA</legend>
      <label><input type="radio" name="fmt" value="image/jpeg" checked><span>JPEG · ALTA CALIDAD</span></label>
@@ -343,6 +348,7 @@ details.all{border:1px solid var(--ln);margin-top:12px}details.all summary{curso
      <label><input type="radio" name="fmt" value="image/webp"><span>WEBP</span></label>
     </fieldset>
     <label class="ql"><span class="lbl">CALIDAD DE CODIFICACIÓN: <output id="qo">0.95</output></span><input type="range" id="q" min="0.6" max="1" step="0.01" value="0.95"></label>
+    <p class="note" id="pngNote" hidden style="font:400 12px/1.5 var(--m);color:var(--mut);border-left:2px solid var(--acc2);padding:2px 0 2px 10px">NOTA TÉCNICA // La exportación en PNG sin pérdida codifica todos los píxeles sin compresión destructiva, por lo que el archivo resultante puede aumentar considerablemente de tamaño respecto al original en imágenes con alto detalle o textura. Si se requiere un archivo más liviano, conviene elegir WEBP o JPEG.</p>
     <button class="pbtn" id="purgeBtn" type="button" disabled>Eliminar metadatos y generar copia limpia</button>
     <p class="note" id="purgeNote">Re-renderiza los píxeles a resolución nativa 1:1 en un canvas nuevo. El archivo resultante no hereda ningún bloque EXIF, GPS, XMP, IPTC ni comentarios.</p>
    </div>
@@ -776,6 +782,7 @@ function render(){const g=S.g,m=S.meta||{},num=v=>v==null?null:+v;
  const dg=S.diag;$('#diag').className='diag '+dg.k;$('#dLvl').textContent=dg.lvl;$('#dHead').textContent=(dg.k==='nulo'?'Nivel NULO / LIMPIO — ':'')+dg.head;$('#dTxt').textContent=dg.txt;
  $('#dChips').innerHTML=Object.entries(S.blocks).map(([k,v])=>{const benign=['ICC','JFIF'].includes(k);return`<span class="chip${v?(benign?' ok':' on'):''}">${esc(k)}: ${v?'DETECTADO':'AUSENTE'}</span>`}).join('');
  ['#diagS','#tele','#purgeS','#repS'].forEach(s=>$(s).hidden=false);
+ $('#cleanMsg').hidden=dg.k!=='nulo';$('#purgeG').hidden=dg.k==='nulo';
  $('#purgeBtn').disabled=!S.img;$('#purgeNote').textContent=S.img?'Re-renderiza los píxeles a resolución nativa 1:1 en un canvas nuevo. El archivo resultante no hereda ningún bloque EXIF, GPS, XMP, IPTC ni comentarios.':'Este navegador no puede decodificar el formato del archivo, así que no es posible re-renderizarlo. Probá desde Safari (HEIC) o convertí la imagen a JPEG.';
  $('#nA').textContent=kb(S.size)+' KB';repPrev();reveal()}
 
@@ -827,7 +834,8 @@ function renderGeo(){const gp=S.gps,box=$('#map'),wrap=box.parentNode;if(S.map){
 
 /* ---------- sanitización ---------- */
 const fmtSel=()=>($('input[name=fmt]:checked')||{}).value||'image/jpeg';
-$$('input[name=fmt]').forEach(r=>r.addEventListener('change',()=>{$('#q').disabled=fmtSel()==='image/png'}));
+$$('input[name=fmt]').forEach(r=>r.addEventListener('change',pngUI));
+function pngUI(){const p=fmtSel()==='image/png';$('#q').disabled=p;$('#pngNote').hidden=!p}pngUI();
 $('#q').addEventListener('input',e=>$('#qo').textContent=(+e.target.value).toFixed(2));
 function wipeFx(){
  const sp=$('#stamp');if(anim)G.fromTo(sp,{opacity:0,scale:2.4,rotate:-20},{opacity:1,scale:1,rotate:-8,duration:.55,ease:'back.out(2)',delay:.25});else sp.style.opacity=1}
