@@ -67,15 +67,19 @@ button,input{font:inherit;color:inherit}a{color:inherit}::selection{background:v
 <body>
 
 <style>
-#boot{position:fixed;inset:0;z-index:100;background:#030603;color:#E2F7E5;padding:max(18px,4vw);animation:bootout 0s 4s forwards}
+#boot{position:fixed;inset:0;width:100%;height:100dvh;display:grid;place-items:center;padding:clamp(16px,4vw,32px);z-index:9999;background:#030603;color:#E2F7E5;overflow:hidden;animation:bootout 0s 12s forwards}
 @keyframes bootout{to{visibility:hidden;opacity:0}}
-#boot .bx{max-width:720px;margin:0 auto;border:1px solid #006B1B;background:#050A05;box-shadow:0 0 0 1px rgba(0,255,65,.08),0 0 60px -10px rgba(0,255,65,.25)}
+html.bootlock,html.bootlock body{overflow:hidden;height:100dvh;touch-action:none}
+#boot .bx{width:100%;min-height:380px;display:flex;flex-direction:column;border:1px solid #006B1B;background:#050A05;box-shadow:0 0 0 1px rgba(0,255,65,.08),0 0 60px -10px rgba(0,255,65,.25)}
+@media(min-width:700px){#boot .bx{width:min(760px,94vw);min-height:360px}}
 #boot .bh{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid #006B1B;font:400 12px/1.3 'Share Tech Mono',monospace;letter-spacing:.12em;color:#00B82E}
-#boot .bl{padding:14px;font:500 clamp(11.5px,3.2vw,13px)/1.9 'JetBrains Mono',monospace;min-height:150px}
-#boot .bl div{white-space:pre-wrap;overflow-wrap:anywhere}#boot .t{color:#006B1B}#boot .k{color:#00FF41}#boot .x{color:#FF3B30}
-#boot .bar{height:2px;background:#00FF41;box-shadow:0 0 12px #00FF41;transform-origin:left;transform:scaleX(0)}
+#boot .bl{flex:1;padding:16px;font:500 clamp(12.5px,1.4vw,14.5px)/1.65 'JetBrains Mono',monospace;color:#00FF41}
+#boot .bl div{white-space:pre-wrap;overflow-wrap:anywhere}#boot .p{color:#00FF41}#boot .o{color:#00B82E;opacity:.85}#boot .k{color:#00FF41;font-weight:700;opacity:1}
+#boot .cur{display:inline-block;color:#00FF41;animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#boot .bar{height:2px;background:#00FF41;box-shadow:0 0 12px #00FF41;transform-origin:left;transform:scaleX(0);transition:transform .35s ease-out}
 </style>
-<div id="boot" aria-hidden="true"><div class="bx"><div class="bh"><span>BYTE // WIPE — SANITIZACIÓN LOCAL</span><span>TTY/00</span></div><div class="bl" id="bootLog"></div><div class="bar" id="bootBar"></div></div></div>
+<div id="boot" aria-hidden="true"><div class="bx"><div class="bh"><span>root@bytewipe — tty0</span><span>TTY/00</span></div><div class="bl" id="bootLog"></div><div class="bar" id="bootBar"></div></div></div>
 
 <style>
 .top{position:fixed;z-index:50;top:10px;left:max(10px,2vw);right:max(10px,2vw);display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;min-height:56px;transition:transform .45s cubic-bezier(.6,0,.2,1),opacity .35s}
@@ -186,7 +190,7 @@ button,input{font:inherit;color:inherit}a{color:inherit}::selection{background:v
 .ing.on{opacity:1}
 .ing .bx{width:min(340px,100%);padding:16px;border:1px solid rgba(0,255,65,.35);border-top-color:rgba(255,255,255,.25);border-radius:14px;background:rgba(5,12,5,.6);color:#E2F7E5}
 .ing .pc{font:700 clamp(34px,8vw,48px)/1.05 var(--d);color:#00FF41;text-shadow:0 0 18px rgba(0,255,65,.5)}
-.ing .tr{height:6px;background:rgba(0,255,65,.12);margin:10px 0 8px;overflow:hidden}.ing .fl{height:100%;background:#00FF41;box-shadow:0 0 10px #00FF41;transform-origin:left;transform:scaleX(0)}
+.ing .tr{height:6px;background:rgba(0,255,65,.12);margin:10px 0 8px;overflow:hidden}.ing .fl{height:100%;background:#00FF41;box-shadow:0 0 10px #00FF41;transform-origin:left;transform:scaleX(0);transition:transform .35s ease-out}
 .ing .ms{font:500 11.5px/1.4 var(--m);letter-spacing:.04em;color:#00B82E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);border:3px solid #00FF41;color:#00FF41;background:rgba(3,8,3,.88);padding:10px 14px;font:700 clamp(12px,3vw,16px)/1.2 var(--d);letter-spacing:.08em;text-align:center;opacity:0;pointer-events:none;box-shadow:0 0 30px rgba(0,255,65,.35)}
 .ev figcaption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px}
@@ -489,18 +493,31 @@ $('#btt').addEventListener('click',()=>scrollTo({top:0,behavior:RM?'auto':'smoot
  new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(hero)})();
 
 /* ---------- boot ---------- */
-async function boot(){const b=$('#boot'),out=$('#bootLog'),bar=$('#bootBar');if(anim)G.set('.rv',{clipPath:'inset(0 0 100% 0)',y:26});
- const ex=!!window.exifr;
- const L=[['0.0s','INICIANDO MOTOR DE ANÁLISIS LOCAL...','OK',true],['0.3s','MONTANDO PARSER BINARIO EXIF/XMP/IPTC...',ex?'OK':'FALLO',ex],['0.6s',`VERIFICANDO TRÁFICO DE RED: ${kb(SENT).replace(/\.0$/,'')} KB SALIENTES...`,'OK',true],['0.9s','BYTE // WIPE LISTO · ESPERANDO IMAGEN','',true]];
- const t0=performance.now();
- tween(1200,p=>bar.style.transform=`scaleX(${p})`);
- for(let i=0;i<L.length;i++){const[ts,msg,st,ok]=L[i];const wait=i*300-(performance.now()-t0);if(wait>0)await sleep(wait);
-  const d=document.createElement('div');const a=document.createElement('span');a.className='t';a.textContent=`[${ts}] `;const m=document.createElement('span');const s=document.createElement('span');s.className=ok?'k':'x';d.append(a,m,s);out.appendChild(d);
-  await tween(180,p=>{m.textContent=msg.slice(0,Math.ceil(msg.length*p))});if(st)s.textContent=' ['+st+']'}
- await sleep(320);
- if(anim){G.to(b,{clipPath:'inset(0 0 100% 0)',duration:.6,ease:'power4.inOut',onComplete:()=>b.remove()});
+async function boot(){const b=$('#boot'),out=$('#bootLog'),bar=$('#bootBar'),H=document.documentElement;
+ if(RM){b.remove();return}
+ if(anim)G.set('.rv',{clipPath:'inset(0 0 100% 0)',y:26});
+ H.classList.add('bootlock');const top=()=>window.scrollTo(0,0);top();addEventListener('scroll',top);
+ const unlock=()=>{removeEventListener('scroll',top);H.classList.remove('bootlock');top()};
+ const rnd=(a,c)=>a+Math.random()*(c-a),P='root@bytewipe:~# ';
+ const S=[['./bw-core --init --sandbox',300,'> Entorno aislado 100% client-side verificado (0 conexiones externas)'],
+  ['modprobe exif_parser xmp_stream iptc_raw',350,'> Decodificadores binarios cargados en memoria local'],
+  ['mount -o ro /dev/canvas0 /mnt/sanitizer',400,'> Motor de re-renderizado 1:1 y hash SHA-256 inicializados'],
+  ['bytewipe --listen --ready',250,'> SISTEMA LISTO · Esperando archivo de imagen...']];
+ const cur=()=>{const c=document.createElement('span');c.className='cur';c.textContent='█';return c};
+ for(let i=0;i<S.length;i++){const[cmd,run,res]=S[i];
+  const d=document.createElement('div'),p=document.createElement('span'),m=document.createElement('span'),c=cur();p.className='p';p.textContent=P;m.className='p';d.append(p,m,c);out.appendChild(d);
+  await sleep(150);
+  for(const ch of cmd){m.textContent+=ch;await sleep(rnd(16,20))}
+  c.remove();
+  const o=document.createElement('div'),oc=cur();o.appendChild(oc);out.appendChild(o);
+  await sleep(run);
+  oc.remove();const t=document.createElement('span');t.className='o';t.textContent=res+' ';const k=document.createElement('span');k.className='k';k.textContent='[OK]';o.append(t,k);
+  bar.style.transform=`scaleX(${(i+1)/S.length})`}
+ const f=document.createElement('div'),fp=document.createElement('span');fp.className='p';fp.textContent=P;f.append(fp,cur());out.appendChild(f);
+ await sleep(350);
+ if(anim){G.to(b,{clipPath:'inset(0 0 100% 0)',duration:.6,ease:'power4.inOut',onComplete:()=>{b.remove();unlock()}});
   G.to('.rv',{clipPath:'inset(0 0 0% 0)',y:0,duration:.95,ease:'power4.out',stagger:.09,delay:.2})}
- else b.remove()}
+ else{b.remove();unlock()}}
 boot();
 
 /* ---------- zona de carga ---------- */

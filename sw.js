@@ -1,4 +1,4 @@
-const CACHE = 'bytewipe-v3';
+const CACHE = 'bytewipe-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './logo.png'];
 
 self.addEventListener('install', e => {
