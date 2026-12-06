@@ -1,0 +1,19 @@
+{
+  "name": "ByteWipe",
+  "short_name": "ByteWipe",
+  "description": "Inspección binaria y sanitización de metadatos EXIF, XMP y GPS 100% local.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050805",
+  "theme_color": "#050805",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
